@@ -1,0 +1,702 @@
+<!-- 밥심 (BAPSIM) — 급식 기반 성장·컨디션 관리 앱 -->
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>밥심 · 오늘 급식으로 크는 중</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+<style>
+  :root{
+    --paper:#FCF7EF;
+    --card:#FFFFFF;
+    --ink:#241F1B;
+    --ink-soft:#7A7067;
+    --green:#2FA05A;
+    --green-deep:#1F7D43;
+    --green-wash:#EAF6EE;
+    --orange:#FF7A3D;
+    --orange-wash:#FFF0E6;
+    --gold:#F4B740;
+    --steel-tray:#C4CDD3;
+    --steel-rim:#AAB5BC;
+    --cell:#EEF2F4;
+    --cell-line:#DBE2E6;
+    --red:#E4572E;
+    --red-wash:#FCEBE6;
+    --line:rgba(36,31,27,0.10);
+    --shadow:0 10px 30px rgba(36,31,27,0.08);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);
+    font-family:"Noto Sans KR",system-ui,sans-serif;-webkit-font-smoothing:antialiased;}
+  body{max-width:460px;margin:0 auto;padding:0 0 40px;min-height:100vh;
+    background:
+      radial-gradient(120% 60% at 100% -10%, #FFF3E4 0%, transparent 55%),
+      radial-gradient(120% 50% at -20% 0%, #EDF7EF 0%, transparent 45%),
+      var(--paper);}
+  .wrap{padding:0 18px;}
+
+  /* ---------- Header ---------- */
+  header{padding:22px 18px 12px;}
+  .brandrow{display:flex;align-items:center;justify-content:space-between;}
+  .logo{font-family:"Black Han Sans",sans-serif;font-size:30px;line-height:1;
+    letter-spacing:-.5px;color:var(--ink);}
+  .logo b{color:var(--orange);}
+  .school{font-size:12px;color:var(--ink-soft);margin-top:4px;font-weight:500;}
+  .gear{width:40px;height:40px;border:none;background:var(--card);border-radius:12px;
+    box-shadow:var(--shadow);font-size:18px;cursor:pointer;display:grid;place-items:center;}
+  .gear:active{transform:scale(.94);}
+
+  /* date nav */
+  .datebar{display:flex;align-items:center;gap:8px;margin-top:16px;}
+  .navbtn{width:40px;height:40px;border:none;border-radius:12px;background:var(--card);
+    box-shadow:var(--shadow);font-size:18px;font-weight:900;color:var(--ink);cursor:pointer;
+    display:grid;place-items:center;flex:0 0 auto;}
+  .navbtn:active{transform:scale(.94);}
+  .dateface{flex:1;background:var(--card);box-shadow:var(--shadow);border-radius:14px;
+    padding:9px 14px;text-align:center;position:relative;cursor:pointer;}
+  .dateface .d{font-size:17px;font-weight:900;letter-spacing:-.3px;}
+  .dateface .dow{font-size:11px;color:var(--ink-soft);margin-top:1px;font-weight:600;}
+  .dateface input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+
+  /* meal tabs */
+  .meals{display:flex;gap:8px;margin-top:12px;}
+  .mtab{flex:1;border:none;background:transparent;border:1.5px solid var(--line);
+    border-radius:11px;padding:8px 0;font-size:13px;font-weight:700;color:var(--ink-soft);
+    cursor:pointer;transition:.15s;}
+  .mtab.on{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .mtab:disabled{opacity:.3;cursor:default;}
+
+  /* ---------- Notices ---------- */
+  .notice{margin:14px 18px 0;padding:11px 13px;border-radius:12px;font-size:12px;
+    line-height:1.5;display:flex;gap:8px;align-items:flex-start;}
+  .notice.info{background:var(--orange-wash);color:#9a4a1e;}
+  .notice .ic{flex:0 0 auto;font-size:14px;}
+  .diag{margin:12px 18px 0;padding:8px 12px;border-radius:10px;font-size:11px;line-height:1.5;
+    font-family:ui-monospace,Menlo,monospace;word-break:break-all;}
+  .diag b{font-family:"Noto Sans KR";margin-right:6px;}
+  .diag.good{background:var(--green-wash);color:var(--green-deep);}
+  .diag.warn{background:#FFF6E0;color:#8a6d1a;}
+  .diag.bad{background:var(--red-wash);color:#a3341a;}
+
+  /* ---------- Cards ---------- */
+  .card{background:var(--card);border-radius:20px;box-shadow:var(--shadow);
+    padding:18px;margin-top:14px;}
+  .eyebrow{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--ink-soft);
+    text-transform:uppercase;display:flex;align-items:center;gap:6px;}
+
+  /* hero growth */
+  .hero{background:linear-gradient(160deg,#243b2c 0%,#1c3324 100%);color:#fff;
+    position:relative;overflow:hidden;}
+  .hero .eyebrow{color:rgba(255,255,255,.6);}
+  .hero .heroTop{display:flex;align-items:center;gap:18px;margin-top:12px;}
+  .ring{--v:0;width:104px;height:104px;flex:0 0 auto;border-radius:50%;position:relative;
+    background:conic-gradient(var(--green) calc(var(--v)*1%), rgba(255,255,255,.14) 0);
+    display:grid;place-items:center;transition:background .7s cubic-bezier(.3,.9,.3,1);}
+  .ring::after{content:"";position:absolute;inset:9px;border-radius:50%;background:#20361f;}
+  .ring .num{position:relative;font-family:"Black Han Sans",sans-serif;font-size:34px;
+    line-height:1;}
+  .ring .num small{font-size:14px;opacity:.7;font-family:"Noto Sans KR";font-weight:700;}
+  .heroCopy{flex:1;}
+  .heroCopy .big{font-size:16px;font-weight:800;line-height:1.35;letter-spacing:-.3px;}
+  .heroCopy .sub{font-size:12.5px;color:rgba(255,255,255,.7);margin-top:6px;line-height:1.5;}
+  .sprout{font-size:20px;}
+
+  .nutriRow{margin-top:16px;display:flex;flex-direction:column;gap:11px;}
+  .nutri{display:flex;align-items:center;gap:10px;}
+  .nutri .lab{width:52px;font-size:12px;font-weight:700;color:rgba(255,255,255,.85);flex:0 0 auto;}
+  .bar{flex:1;height:9px;border-radius:6px;background:rgba(255,255,255,.14);overflow:hidden;}
+  .bar > i{display:block;height:100%;border-radius:6px;width:0;transition:width .8s cubic-bezier(.3,.9,.3,1);}
+  .nutri .pct{width:38px;text-align:right;font-size:11px;font-weight:700;color:rgba(255,255,255,.7);flex:0 0 auto;}
+
+  /* ---------- Tray (signature) ---------- */
+  .traySec .caltag{font-size:12px;font-weight:700;color:var(--ink-soft);
+    background:var(--paper);border-radius:20px;padding:4px 11px;}
+  .trayHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+  .tray{margin-top:14px;background:linear-gradient(160deg,var(--steel-tray),var(--steel-rim));
+    border-radius:22px;padding:12px;box-shadow:inset 0 2px 6px rgba(255,255,255,.5),
+      inset 0 -4px 10px rgba(0,0,0,.10);
+    display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .cell{position:relative;background:var(--cell);border-radius:14px;min-height:82px;
+    padding:10px 11px;cursor:pointer;overflow:hidden;user-select:none;
+    box-shadow:inset 0 2px 5px rgba(0,0,0,.09);transition:transform .12s;}
+  .cell:active{transform:scale(.97);}
+  .cell.span2{grid-column:span 2;min-height:64px;}
+  .cell .fill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(0deg,var(--gold),#ffd77a);
+    opacity:.55;height:0;transition:height .45s cubic-bezier(.3,.9,.3,1);}
+  .cell .cnt{position:relative;display:flex;flex-direction:column;height:100%;}
+  .cell .dish{font-size:13.5px;font-weight:700;line-height:1.25;letter-spacing:-.3px;}
+  .cell .alg{margin-top:auto;display:flex;flex-wrap:wrap;gap:4px;padding-top:6px;}
+  .algdot{font-size:10px;font-weight:700;background:rgba(36,31,27,.08);color:var(--ink-soft);
+    border-radius:6px;padding:1px 5px;}
+  .algdot.hit{background:var(--red);color:#fff;}
+  .cell .state{position:absolute;top:8px;right:9px;font-size:15px;}
+  .cell.warn{outline:2px solid var(--red);outline-offset:-2px;}
+
+  .traylegend{display:flex;gap:14px;justify-content:center;margin-top:12px;font-size:11px;
+    color:var(--ink-soft);font-weight:600;flex-wrap:wrap;}
+  .traylegend span{display:inline-flex;align-items:center;gap:4px;}
+  .hint{text-align:center;font-size:11.5px;color:var(--ink-soft);margin-top:10px;}
+
+  /* ---------- suggestion / eco ---------- */
+  .rowcard{display:flex;gap:13px;align-items:flex-start;}
+  .rowcard .emoji{font-size:26px;flex:0 0 auto;line-height:1;margin-top:1px;}
+  .rowcard .body h4{margin:0 0 4px;font-size:15px;font-weight:800;letter-spacing:-.3px;}
+  .rowcard .body p{margin:0;font-size:13px;line-height:1.55;color:#4a423b;}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;}
+  .chip{font-size:12px;font-weight:700;background:var(--green-wash);color:var(--green-deep);
+    border-radius:20px;padding:5px 11px;}
+  .chip.orange{background:var(--orange-wash);color:#b3521f;}
+
+  .eco{background:linear-gradient(160deg,#eaf6ee,#e2f2e6);}
+  .ecoStat{display:flex;gap:10px;margin-top:12px;}
+  .ecoBox{flex:1;background:rgba(255,255,255,.7);border-radius:14px;padding:11px 12px;text-align:center;}
+  .ecoBox .v{font-family:"Black Han Sans";font-size:22px;color:var(--green-deep);line-height:1.1;}
+  .ecoBox .k{font-size:10.5px;color:var(--ink-soft);font-weight:600;margin-top:3px;}
+
+  /* empty / loading */
+  .empty{text-align:center;padding:44px 18px;color:var(--ink-soft);}
+  .empty .e{font-size:40px;}
+  .empty p{font-size:14px;margin-top:10px;line-height:1.5;font-weight:500;}
+  .spinner{width:34px;height:34px;border-radius:50%;border:4px solid var(--line);
+    border-top-color:var(--orange);margin:0 auto;animation:spin .8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .foot{text-align:center;font-size:10.5px;color:var(--ink-soft);margin-top:22px;line-height:1.6;}
+  .foot b{color:#a99d90;}
+
+  /* ---------- allergen sheet ---------- */
+  .backdrop{position:fixed;inset:0;background:rgba(36,31,27,.4);z-index:40;
+    opacity:0;pointer-events:none;transition:.2s;}
+  .backdrop.on{opacity:1;pointer-events:auto;}
+  .sheet{position:fixed;left:0;right:0;bottom:0;max-width:460px;margin:0 auto;z-index:50;
+    background:var(--card);border-radius:22px 22px 0 0;padding:20px 18px 30px;
+    transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);}
+  .sheet.on{transform:translateY(0);}
+  .sheet h3{margin:0 0 4px;font-size:17px;font-weight:900;}
+  .sheet p{margin:0 0 14px;font-size:12.5px;color:var(--ink-soft);line-height:1.5;}
+  .algGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:44vh;overflow:auto;
+    -webkit-overflow-scrolling:touch;}
+  .algItem{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:11px;
+    background:var(--paper);font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid transparent;}
+  .algItem.on{background:var(--red-wash);border-color:var(--red);color:var(--red);}
+  .algItem .ck{width:18px;height:18px;border-radius:6px;border:2px solid var(--cell-line);
+    flex:0 0 auto;display:grid;place-items:center;font-size:11px;color:#fff;}
+  .algItem.on .ck{background:var(--red);border-color:var(--red);}
+  .sheetDone{width:100%;margin-top:16px;border:none;background:var(--ink);color:#fff;
+    padding:14px;border-radius:14px;font-size:15px;font-weight:800;cursor:pointer;}
+</style>
+
+<header>
+  <div class="brandrow">
+    <div>
+      <div class="logo">밥<b>심</b></div>
+      <div class="school" id="school">학교 정보를 불러오는 중…</div>
+    </div>
+    <button class="gear" id="gearBtn" title="알레르기 설정">⚙️</button>
+  </div>
+
+  <div class="datebar">
+    <button class="navbtn" id="prevBtn">‹</button>
+    <div class="dateface">
+      <div class="d" id="dLabel">—</div>
+      <div class="dow" id="dowLabel"></div>
+      <input type="date" id="dateInput" />
+    </div>
+    <button class="navbtn" id="nextBtn">›</button>
+  </div>
+
+  <div class="meals" id="mealTabs"></div>
+</header>
+
+<div id="noticeSlot"></div>
+<main class="wrap" id="app"></main>
+
+<div class="foot">
+  밥심 · 급식 데이터 출처 <b>NEIS 나이스 교육정보 개방포털</b><br>
+  성장 점수·환경 환산은 참고용 어림치예요. 살 빼는 앱이 아니라, 잘 먹고 크는 앱!
+</div>
+
+<!-- allergen sheet -->
+<div class="backdrop" id="backdrop"></div>
+<div class="sheet" id="sheet">
+  <h3>내 알레르기 표시</h3>
+  <p>선택한 재료가 든 메뉴에 <b style="color:var(--red)">주의</b> 표시가 떠요. 이 설정은 이 세션에서만 기억돼요.</p>
+  <div class="algGrid" id="algGrid"></div>
+  <button class="sheetDone" id="sheetDone">완료</button>
+</div>
+
+<script>
+/* =========================================================================
+   밥심 — NEIS 급식 API 연동 + 성장 리포트 + 식판 기록
+   ========================================================================= */
+
+// ── 학교 설정 (예시: 사용자가 준 파라미터) ──────────────────────────────
+const SCHOOL = { office: "J10", code: "7530074", name: "" };
+
+// ★ 내 프록시 주소 (Cloudflare Worker 등). 여기에 넣으면 실데이터가 안정적으로 들어와요.
+//   예: "https://bapsim-proxy.내계정.workers.dev"
+//   비워두면 직접호출 → 공개 프록시들을 순서대로 시도합니다(불안정, 미리보기 환경에선 차단됨).
+const PROXY_BASE = "";
+
+// 알레르기 코드표 (NEIS 표준 1~19)
+const ALLERGENS = {
+  1:"난류(계란)",2:"우유",3:"메밀",4:"땅콩",5:"대두(콩)",6:"밀",7:"고등어",
+  8:"게",9:"새우",10:"돼지고기",11:"복숭아",12:"토마토",13:"아황산류",
+  14:"호두",15:"닭고기",16:"쇠고기",17:"오징어",18:"조개류",19:"잣"
+};
+
+// 중학생 1끼 기준 성장 영양 목표(대략, 하루 권장의 약 1/3)
+const TARGET = { protein:20, calcium:300, iron:4 }; // g, mg, mg
+
+// 먹은 양 상태: 0=다 먹음, 1=조금 남김, 2=많이 남김
+const EATEN = [
+  { key:"clean", icon:"✓",  label:"다 먹음",   eat:1.0,  leftover:0.0,  fill:0   },
+  { key:"some",  icon:"◐",  label:"조금 남김", eat:0.65, leftover:0.35, fill:38  },
+  { key:"lots",  icon:"◯",  label:"많이 남김", eat:0.30, leftover:0.70, fill:72  },
+];
+const PORTION_G = 95; // 반찬 1칸 대략 무게(어림)
+
+// ── 상태 ───────────────────────────────────────────────────────────────
+let state = {
+  date: null,          // Date
+  meals: [],           // [{typeCode,typeName, dishes:[{name,alg[]}], cal, ntr:{}, eaten:[] }]
+  activeMeal: 0,
+  myAllergens: new Set(),
+  usingSample: false,
+  loading: false,
+  noData: false,
+};
+
+// ── 유틸 ───────────────────────────────────────────────────────────────
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2,"0");
+const ymd = d => `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`;
+const DOW = ["일","월","화","수","목","금","토"];
+
+function setDate(d){ state.date = d; render(); fetchMeal(); }
+function shiftDate(days){ const d=new Date(state.date); d.setDate(d.getDate()+days); setDate(d); }
+
+// ── NEIS 파싱 ──────────────────────────────────────────────────────────
+function parseDishes(raw){
+  return raw.split(/<br\s*\/?>/i).map(s=>s.trim()).filter(Boolean).map(item=>{
+    // 끝의 (1.2.5) 형태 알레르기 번호 추출
+    const m = item.match(/\(([\d.\s,]+)\)\s*$/);
+    let alg = [];
+    let name = item;
+    if(m){
+      alg = m[1].split(/[.\s,]+/).map(x=>parseInt(x,10)).filter(x=>x>=1&&x<=19);
+      name = item.slice(0, m.index).trim();
+    }
+    return { name, alg };
+  });
+}
+function parseNtr(raw){
+  const out = {};
+  raw.split(/<br\s*\/?>/i).forEach(line=>{
+    const m = line.split(/[:：]/);
+    if(m.length<2) return;
+    const label = m[0];
+    const val = parseFloat(m[1].replace(/[^\d.]/g,""));
+    if(isNaN(val)) return;
+    if(/단백질/.test(label)) out.protein = val;
+    else if(/칼슘/.test(label)) out.calcium = val;
+    else if(/철/.test(label)) out.iron = val;
+    else if(/탄수화물/.test(label)) out.carb = val;
+    else if(/지방/.test(label)) out.fat = val;
+  });
+  return out;
+}
+function parseCal(raw){ const m=(raw||"").match(/([\d.]+)/); return m?parseFloat(m[1]):null; }
+
+function mealsFromXML(xml){
+  const doc = new DOMParser().parseFromString(xml, "application/xml");
+  if(doc.querySelector("parsererror")) throw new Error("xml parse error");
+
+  // 결과 코드/메시지 확인
+  const code = (doc.querySelector("RESULT > CODE")?.textContent||"").trim();
+  const msg  = (doc.querySelector("RESULT > MESSAGE")?.textContent||"").trim();
+  if(code && code !== "INFO-000"){
+    return { noData:true, meals:[], school:"", msg: msg || code };
+  }
+  const rows = [...doc.querySelectorAll("row")];
+  if(rows.length===0) return { noData:true, meals:[], school:"", msg: msg||"row 없음" };
+
+  let school = "";
+  const meals = rows.map(r=>{
+    const g = t => (r.querySelector(t)?.textContent||"").trim();
+    school = g("SCHUL_NM") || school;
+    const dishes = parseDishes(g("DDISH_NM"));
+    return {
+      typeCode: g("MMEAL_SC_CODE"),
+      typeName: g("MMEAL_SC_NM") || "급식",
+      dishes,
+      cal: parseCal(g("CAL_INFO")),
+      ntr: parseNtr(g("NTR_INFO")),
+      eaten: dishes.map(()=>0),
+    };
+  });
+  meals.sort((a,b)=> (a.typeCode||"9").localeCompare(b.typeCode||"9"));
+  return { noData:false, meals, school, msg:"정상" };
+}
+
+// ── 데이터 로드 ────────────────────────────────────────────────────────
+// NEIS는 CORS 헤더를 안 주므로 브라우저 직접 호출은 막힘. 아래 순서로 우회 시도.
+
+async function fetchMeal(){
+  state.loading = true; state.noData=false; state.usingSample=false;
+  renderApp();
+
+  const reqYmd = ymd(state.date);
+  const api = `https://open.neis.go.kr/hub/mealServiceDietInfo`+
+              `?ATPT_OFCDC_SC_CODE=${SCHOOL.office}`+
+              `&SD_SCHUL_CODE=${SCHOOL.code}`+
+              `&MLSV_YMD=${reqYmd}&Type=xml`;
+
+  // 시도 순서: 내 프록시(있으면) → 직접 → 공개 프록시들
+  const routes = [];
+  if(PROXY_BASE){
+    routes.push({ name:"내프록시",
+      url:`${PROXY_BASE.replace(/\/$/,"")}?ATPT_OFCDC_SC_CODE=${SCHOOL.office}`+
+          `&SD_SCHUL_CODE=${SCHOOL.code}&MLSV_YMD=${reqYmd}&Type=xml` });
+  }
+  routes.push({ name:"직접호출", url: api });
+  routes.push({ name:"corsproxy", url:`https://corsproxy.io/?url=${encodeURIComponent(api)}` });
+  routes.push({ name:"allorigins", url:`https://api.allorigins.win/raw?url=${encodeURIComponent(api)}` });
+  routes.push({ name:"thingproxy", url:`https://thingproxy.freeboard.io/fetch/${api}` });
+
+  let ok = false, lastErr = null, usedRoute = "-", neisMsg = "-";
+  for(const r of routes){
+    try{
+      const res = await fetch(r.url, { headers:{ "Accept":"application/xml, text/xml, */*" } });
+      if(!res.ok) throw new Error("HTTP "+res.status);
+      const text = await res.text();
+      if(!/mealServiceDietInfo|<RESULT>/i.test(text)) throw new Error("unexpected body");
+
+      const out = mealsFromXML(text);
+      state.meals = out.meals;
+      state.noData = out.noData;
+      neisMsg = out.msg || (out.noData ? "급식 없음" : "정상");
+      SCHOOL.name = out.school || SCHOOL.name || "학교 급식";
+      state.activeMeal = Math.max(0, out.meals.findIndex(m=>m.typeCode==="2")); // 중식 우선
+      if(state.activeMeal<0) state.activeMeal=0;
+      usedRoute = r.name;
+      ok = true;
+      break;
+    }catch(err){ lastErr = err; }
+  }
+
+  if(!ok){
+    console.warn("NEIS 호출 실패. 예시 데이터로 표시합니다.", lastErr);
+    loadSample();
+    state.usingSample = true;
+    usedRoute = "실패(외부요청 차단)"; neisMsg = String(lastErr && lastErr.message || lastErr);
+  }
+
+  state.diag = { reqYmd, usedRoute, neisMsg, count: state.meals.length };
+  state.loading = false;
+  render();
+}
+
+function loadSample(){
+  SCHOOL.name = "샘플중학교 (예시 데이터)";
+  const dishesRaw = "보리밥<br/>쇠고기무국 (16)<br/>등심돈까스 (1.5.6.10.12.13)<br/>"+
+                    "콩나물무침 (5)<br/>배추김치 (9)<br/>딸기요구르트 (2)";
+  const dishes = parseDishes(dishesRaw);
+  state.meals = [{
+    typeCode:"2", typeName:"중식",
+    dishes,
+    cal: 812.5,
+    ntr: { protein:32.6, calcium:212.4, iron:4.9, carb:118.4, fat:24.1 },
+    eaten: dishes.map(()=>0),
+  }];
+  state.noData=false;
+  state.activeMeal=0;
+}
+
+// ── 계산 로직 ──────────────────────────────────────────────────────────
+function currentMeal(){ return state.meals[state.activeMeal] || null; }
+
+// 실제 먹은 비율(반찬 평균) — 성장 점수에 반영
+function eatenRatio(meal){
+  if(!meal.dishes.length) return 1;
+  const sum = meal.eaten.reduce((a,s)=>a+EATEN[s].eat,0);
+  return sum / meal.dishes.length;
+}
+
+// 성장 점수(0~100): 단백질·칼슘·철분 채움률 평균 × 먹은 비율
+function growthReport(meal){
+  const r = eatenRatio(meal);
+  const ratios = {};
+  ["protein","calcium","iron"].forEach(k=>{
+    const have = (meal.ntr[k]||0) * r;
+    ratios[k] = Math.min(have / TARGET[k], 1);
+  });
+  const score = Math.round(((ratios.protein+ratios.calcium+ratios.iron)/3)*100);
+  return { score, ratios, eatenR:r };
+}
+
+// 저녁 보완 제안 (규칙 기반)
+function dinnerAdvice(meal, rep){
+  const low = [];
+  if(rep.ratios.calcium < 0.8) low.push({n:"칼슘", food:["우유 한 잔","치즈","멸치볶음","두부"]});
+  if(rep.ratios.protein < 0.8) low.push({n:"단백질", food:["계란찜","닭가슴살","생선구이","두부"]});
+  if(rep.ratios.iron   < 0.8) low.push({n:"철분", food:["시금치나물","소고기","콩자반"]});
+
+  const names = meal.dishes.map(d=>d.name).join(" ");
+  const fried = /(까스|튀김|후라이드|탕수|강정)/.test(names);
+
+  let head, body, chips=[], tone="green";
+  if(low.length){
+    const target = low[0];
+    head = `저녁엔 ${target.n} 채우기`;
+    body = `오늘 급식에서 ${low.map(l=>l.n).join("·")}이(가) 목표보다 조금 부족했어. `+
+           `키·컨디션에 바로 도움 되는 건 ${target.n}이야. 저녁에 아래를 곁들여 하루를 완성해 보자.`;
+    chips = target.food;
+  }else{
+    head = "오늘은 균형 만점!";
+    body = "성장 영양이 골고루 잘 채워졌어. 저녁은 무겁지 않게, 채소랑 물 챙기면 딱이야.";
+    chips = ["채소 위주로","물 자주"];
+    tone="green";
+  }
+  if(fried){
+    body += " 점심이 기름진 편이라, 저녁은 국·찜처럼 담백하게 가면 속이 편해.";
+    chips = chips.concat(["담백한 국·찜"]);
+    tone = low.length ? "green":"orange";
+  }
+  return { head, body, chips, tone };
+}
+
+// 환경 보너스(어림): 남긴 만큼 잔반, 다 먹으면 아낀 물
+function ecoReport(meal){
+  let leftoverG = 0, cleanCount = 0;
+  meal.eaten.forEach(s=>{
+    leftoverG += PORTION_G * EATEN[s].leftover;
+    if(s===0) cleanCount++;
+  });
+  const worstG = PORTION_G * 0.70 * meal.dishes.length;      // 다 남겼을 때 대비
+  const savedG = Math.max(0, worstG - leftoverG);
+  const savedWaterL = +(savedG * 1.4 / 1000 * 25).toFixed(1); // 아주 러프한 물발자국 환산
+  return {
+    leftoverG: Math.round(leftoverG),
+    cleanCount,
+    total: meal.dishes.length,
+    savedWaterL,
+  };
+}
+
+// ── 렌더 ───────────────────────────────────────────────────────────────
+function render(){ renderHeader(); renderApp(); }
+
+function renderHeader(){
+  const d = state.date;
+  $("#dLabel").textContent = `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())}`;
+  $("#dowLabel").textContent = `${DOW[d.getDay()]}요일`;
+  $("#dateInput").value = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  $("#school").textContent = SCHOOL.name || "학교 급식 정보";
+
+  // meal tabs
+  const wrap = $("#mealTabs"); wrap.innerHTML="";
+  if(state.meals.length){
+    state.meals.forEach((m,i)=>{
+      const b=document.createElement("button");
+      b.className="mtab"+(i===state.activeMeal?" on":"");
+      b.textContent=m.typeName;
+      b.onclick=()=>{ state.activeMeal=i; render(); };
+      wrap.appendChild(b);
+    });
+  }
+}
+
+function renderApp(){
+  const app = $("#app"); const slot = $("#noticeSlot");
+  slot.innerHTML="";
+
+  // 진단 줄 (지금 무슨 일이 일어나는지 눈으로 확인)
+  if(state.diag){
+    const d = state.diag;
+    slot.innerHTML +=
+      `<div class="diag ${state.usingSample?'bad':(state.noData?'warn':'good')}">
+        <b>진단</b> 요청 ${d.reqYmd} · 경로 ${d.usedRoute} · 결과 ${d.neisMsg} · 급식 ${d.count}건
+      </div>`;
+  }
+
+  if(state.usingSample){
+    slot.innerHTML =
+      `<div class="notice info"><span class="ic">🔌</span>
+       <div>지금 실행 환경이 외부 요청(NEIS·프록시)을 막고 있어 <b>예시 급식</b>으로 표시 중이에요.
+       파일을 브라우저에서 직접 열거나 웹에 올리면 프록시를 거쳐 <b>날짜별 실제 급식</b>이 떠요. 기능은 그대로 작동합니다.</div></div>`;
+  }
+
+  if(state.loading){
+    app.innerHTML = `<div class="card empty"><div class="spinner"></div>
+      <p>급식을 불러오는 중…</p></div>`;
+    return;
+  }
+  if(state.noData || !currentMeal()){
+    app.innerHTML = `<div class="card empty"><div class="e">🍚</div>
+      <p>이 날은 급식 정보가 없어요.<br>주말·공휴일이거나 아직 등록 전일 수 있어요.<br>다른 날짜를 골라볼까요?</p></div>`;
+    return;
+  }
+
+  const meal = currentMeal();
+  const rep = growthReport(meal);
+  const adv = dinnerAdvice(meal, rep);
+  const eco = ecoReport(meal);
+
+  app.innerHTML = `
+    ${heroHTML(rep)}
+    ${trayHTML(meal)}
+    ${adviceHTML(adv)}
+    ${ecoHTML(eco)}
+  `;
+
+  // 애니메이션 트리거
+  requestAnimationFrame(()=>{
+    const ring=$("#ring"); if(ring) ring.style.setProperty("--v", rep.score);
+    $("#pP")?.style.setProperty("width", Math.round(rep.ratios.protein*100)+"%");
+    $("#pC")?.style.setProperty("width", Math.round(rep.ratios.calcium*100)+"%");
+    $("#pI")?.style.setProperty("width", Math.round(rep.ratios.iron*100)+"%");
+    document.querySelectorAll(".cell .fill").forEach(el=>{
+      el.style.height = el.dataset.h + "%";
+    });
+  });
+
+  bindCells();
+}
+
+function sproutFor(score){
+  if(score>=85) return {e:"🌳", t:"쑥쑥 잘 크는 중!"};
+  if(score>=65) return {e:"🌿", t:"좋아, 잘 자라고 있어"};
+  if(score>=40) return {e:"🌱", t:"조금만 더 채워보자"};
+  return {e:"🌰", t:"오늘은 저녁으로 보충!"};
+}
+function heroHTML(rep){
+  const s = sproutFor(rep.score);
+  return `<section class="card hero">
+    <div class="eyebrow">🌱 오늘의 성장 점수</div>
+    <div class="heroTop">
+      <div class="ring" id="ring"><div class="num">${rep.score}<small>점</small></div></div>
+      <div class="heroCopy">
+        <div class="big"><span class="sprout">${s.e}</span> ${s.t}</div>
+        <div class="sub">단백질·칼슘·철분이 키와 컨디션을 만들어요. 남긴 양까지 반영한 점수예요.</div>
+      </div>
+    </div>
+    <div class="nutriRow">
+      ${nutriBar("단백질","pP",rep.ratios.protein,"#7BE0A3")}
+      ${nutriBar("칼슘","pC",rep.ratios.calcium,"#F4B740")}
+      ${nutriBar("철분","pI",rep.ratios.iron,"#FF9E6B")}
+    </div>
+  </section>`;
+}
+function nutriBar(lab,id,ratio,color){
+  return `<div class="nutri"><div class="lab">${lab}</div>
+    <div class="bar"><i id="${id}" style="background:${color}"></i></div>
+    <div class="pct">${Math.round(ratio*100)}%</div></div>`;
+}
+
+function trayHTML(meal){
+  const cells = meal.dishes.map((d,i)=>{
+    const st = EATEN[meal.eaten[i]];
+    const hit = d.alg.some(a=>state.myAllergens.has(a));
+    const algHTML = d.alg.map(a=>`<span class="algdot${state.myAllergens.has(a)?" hit":""}">${ALLERGENS[a]||a}</span>`).join("");
+    const span = i<2 ? " span2" : ""; // 밥·국은 넓게
+    return `<div class="cell${span}${hit?" warn":""}" data-i="${i}">
+      <div class="fill" data-h="${st.fill}"></div>
+      <div class="state">${st.icon}</div>
+      <div class="cnt">
+        <div class="dish">${d.name}</div>
+        <div class="alg">${algHTML}</div>
+      </div>
+    </div>`;
+  }).join("");
+  const calTag = meal.cal ? `${meal.cal.toFixed(0)} kcal` : "";
+  return `<section class="card traySec">
+    <div class="trayHead">
+      <div class="eyebrow">🍱 오늘의 식판 · ${meal.typeName}</div>
+      ${calTag?`<div class="caltag">${calTag}</div>`:""}
+    </div>
+    <div class="tray">${cells}</div>
+    <div class="hint">칸을 톡 눌러 먹은 양을 기록해요 → 성장 점수에 반영돼요</div>
+    <div class="traylegend">
+      <span>✓ 다 먹음</span><span>◐ 조금 남김</span><span>◯ 많이 남김</span>
+    </div>
+  </section>`;
+}
+
+function adviceHTML(adv){
+  const chips = adv.chips.map(c=>`<span class="chip ${adv.tone==='orange'?'orange':''}">${c}</span>`).join("");
+  return `<section class="card">
+    <div class="rowcard">
+      <div class="emoji">🌙</div>
+      <div class="body">
+        <h4>${adv.head}</h4>
+        <p>${adv.body}</p>
+        <div class="chips">${chips}</div>
+      </div>
+    </div>
+  </section>`;
+}
+
+function ecoHTML(eco){
+  return `<section class="card eco">
+    <div class="rowcard">
+      <div class="emoji">🌍</div>
+      <div class="body">
+        <h4>환경 보너스</h4>
+        <p>잘 챙겨 먹으면 잔반도 줄어요. 다 먹은 반찬 <b>${eco.cleanCount}/${eco.total}</b>칸 덕분에 음식물 쓰레기를 아꼈어요.</p>
+      </div>
+    </div>
+    <div class="ecoStat">
+      <div class="ecoBox"><div class="v">${eco.leftoverG}g</div><div class="k">오늘 예상 잔반</div></div>
+      <div class="ecoBox"><div class="v">${eco.savedWaterL}L</div><div class="k">아낀 물 (어림)</div></div>
+    </div>
+  </section>`;
+}
+
+// 식판 칸 탭 → 먹은 양 순환
+function bindCells(){
+  document.querySelectorAll(".cell").forEach(cell=>{
+    cell.addEventListener("click", ()=>{
+      const i = +cell.dataset.i;
+      const meal = currentMeal();
+      meal.eaten[i] = (meal.eaten[i]+1) % 3;
+      renderApp(); // 점수·환경 재계산
+    });
+  });
+}
+
+// ── 알레르기 시트 ──────────────────────────────────────────────────────
+function buildAllergenSheet(){
+  const grid = $("#algGrid"); grid.innerHTML="";
+  Object.entries(ALLERGENS).forEach(([num,name])=>{
+    const n=+num;
+    const it=document.createElement("div");
+    it.className="algItem"+(state.myAllergens.has(n)?" on":"");
+    it.innerHTML=`<span class="ck">✓</span><span>${name}</span>`;
+    it.onclick=()=>{
+      if(state.myAllergens.has(n)) state.myAllergens.delete(n);
+      else state.myAllergens.add(n);
+      it.classList.toggle("on");
+    };
+    grid.appendChild(it);
+  });
+}
+function openSheet(){ buildAllergenSheet(); $("#backdrop").classList.add("on"); $("#sheet").classList.add("on"); }
+function closeSheet(){ $("#backdrop").classList.remove("on"); $("#sheet").classList.remove("on"); renderApp(); }
+
+// ── 이벤트 ─────────────────────────────────────────────────────────────
+$("#prevBtn").onclick = ()=>shiftDate(-1);
+$("#nextBtn").onclick = ()=>shiftDate(1);
+$("#dateInput").onchange = e=>{
+  const [y,m,dd]=e.target.value.split("-").map(Number);
+  setDate(new Date(y,m-1,dd));
+};
+$("#gearBtn").onclick = openSheet;
+$("#backdrop").onclick = closeSheet;
+$("#sheetDone").onclick = closeSheet;
+
+// ── 시작: 사용자가 준 예시 날짜(2026-07-13) 기준 ───────────────────────
+setDate(new Date(2026,6,13));
+</script>
